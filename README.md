@@ -48,8 +48,8 @@ einem eigenen **Admin-Hub** erreichbar sein. **Die Reihenfolge einhalten**, sons
    Danach neu deployen.
 4. Ab jetzt ist die Maske nur noch erreichbar
    - über den Admin-Hub: `http://10.250.0.1:8080`
-   - im Notfall per SSH-Tunnel zum Server: `ssh -L 8080:127.0.0.1:8080 root@<server>`, dann
-     `http://localhost:8080`
+   - im Notfall per SSH-Tunnel zum Server: `ssh -L 47823:127.0.0.1:47823 root@<server>`, dann
+     `http://localhost:47823`
 
 Was die App dabei durchsetzt:
 - Anfragen aus fremden Netzen beantwortet die App mit 403. Das gilt auch für Clients aus Kunden-Hubs,
@@ -102,5 +102,5 @@ nur in **getrennten** Hubs. Im selben Hub müssen die Router-LANs umgestellt wer
 
 ```bash
 PUBLIC_HOST=1.2.3.4 ADMIN_PASSWORD=test docker compose up --build
-# UI: http://localhost:8080  (dafür in docker-compose.yml "8080:8080" unter ports ergänzen)
+# UI: http://localhost:47823
 ```

@@ -14,7 +14,7 @@ services:
       - ADMIN_USER=${ADMIN_USER:-admin}
       - ADMIN_PASSWORD=${ADMIN_PASSWORD:?ADMIN_PASSWORD setzen}
       # Netze, aus denen die Admin-Maske erreichbar ist, z. B. Subnetz des Admin-Hubs: 10.250.0.0/24
-      # Leer = von überall (nur Passwort). SSH-Tunnel auf 127.0.0.1:8080 des Servers geht immer.
+      # Leer = von überall (nur Passwort). SSH-Tunnel auf 127.0.0.1:47823 des Servers geht immer.
       - ADMIN_ALLOWED_NETS=${ADMIN_ALLOWED_NETS:-}
       - VPN_PORT_START=1194
       - VPN_PORT_COUNT=10
@@ -22,8 +22,8 @@ services:
       # Ein UDP-Port pro Hub. Bereich muss zu VPN_PORT_START/VPN_PORT_COUNT passen.
       - "1194-1203:1194-1203/udp"
       # Web-UI nur lokal auf dem Server – Notzugang per SSH-Tunnel:
-      #   ssh -L 8080:127.0.0.1:8080 root@<server>   →  http://localhost:8080
-      - "127.0.0.1:8080:8080"
+      #   ssh -L 47823:127.0.0.1:47823 root@<server>   →  http://localhost:47823
+      - "127.0.0.1:47823:8080"
     volumes:
       - vpnhub-data:/data
 

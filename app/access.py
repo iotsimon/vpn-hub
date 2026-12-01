@@ -20,7 +20,7 @@ def _parse(text):
 
 def docker_gateway():
     """Default-Gateway des Containers = Quelladresse bei Zugriff über einen auf dem Host
-    veröffentlichten Port (SSH-Tunnel auf 127.0.0.1:8080 des Servers)."""
+    veröffentlichten Port (SSH-Tunnel auf 127.0.0.1:47823 des Servers)."""
     try:
         with open("/proc/net/route") as f:
             for line in f.readlines()[1:]:
