@@ -28,13 +28,40 @@ NetworkManager usw. importieren lässt.
    - `PUBLIC_HOST` = `vpn.labor.iot-plan.de` (oder die Server-IP)
    - `ADMIN_PASSWORD` = ein langes Passwort
    - optional `ADMIN_USER` (Standard: `admin`)
-4. Beim Service `vpnhub` die **Domain** setzen, mit Port: `https://vpnhub.labor.iot-plan.de:8080`
+4. Für die Ersteinrichtung beim Service `vpnhub` eine **Domain** setzen, mit Port: `https://vpnhub.labor.iot-plan.de:8080`
    (der Port 8080 sagt Coolify/Traefik, wohin es weiterleiten soll).
 5. Deployen.
 6. **Firewall**: UDP-Ports `1194–1203` freigeben, in der Hetzner Cloud Firewall und, falls aktiv, in ufw.
 
 > `PUBLIC_HOST` muss per DNS **direkt** auf die Server-IP zeigen. UDP läuft nicht über
 > Traefik oder Cloudflare. Mit dem Wildcard-`*`-Eintrag bei 1blu passt das schon.
+
+## Admin-Maske absichern (empfohlen)
+
+Wer die Admin-Maske erreicht, kann Zertifikate für jeden Hub erzeugen. Darum sollte sie nur aus
+einem eigenen **Admin-Hub** erreichbar sein. **Die Reihenfolge einhalten**, sonst sperrst du dich aus:
+
+1. Einen Hub **„Admin“** anlegen, z. B. Subnetz `10.250.0.0/24`, mit „untereinander erreichen“
+   **aus**. Clients nur für eure eigenen Laptops anlegen und mit einem davon verbinden.
+2. Testen: Mit dem VPN unter `http://10.250.0.1:8080` öffnen (die Server-IP des Admin-Hubs).
+3. In Coolify `ADMIN_ALLOWED_NETS=10.250.0.0/24` setzen und **die Domain der App entfernen**.
+   Danach neu deployen.
+4. Ab jetzt ist die Maske nur noch erreichbar
+   - über den Admin-Hub: `http://10.250.0.1:8080`
+   - im Notfall per SSH-Tunnel zum Server: `ssh -L 8080:127.0.0.1:8080 root@<server>`, dann
+     `http://localhost:8080`
+
+Was die App dabei durchsetzt:
+- Anfragen aus fremden Netzen beantwortet die App mit 403. Das gilt auch für Clients aus Kunden-Hubs,
+  die die Server-IP ihres eigenen Hubs aufrufen.
+- Zusätzlich blockiert eine iptables-Regel im Container Port 8080 auf allen Tunneln für alle Netze
+  außer den Admin-Netzen.
+- Kein Client darf ein LAN eintragen, das sich mit einem Admin-Netz überschneidet. Er könnte sonst
+  Admin-Adressen vortäuschen.
+- Oben in der Maske steht, ob sie gesperrt ist (🔒) oder öffentlich (⚠).
+
+Weitere Empfehlungen: In der Hetzner-Firewall nur 22/tcp (SSH nur mit Schlüssel), 80/443 und den
+UDP-Bereich öffnen. Das Volume `/data` verschlüsselt sichern, denn dort liegen alle CA-Schlüssel.
 
 ### Mehr als 10 Hubs
 

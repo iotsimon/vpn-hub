@@ -12,6 +12,9 @@ ADMIN_USER = os.environ.get("ADMIN_USER", "admin")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
 OPENVPN_BIN = os.environ.get("OPENVPN_BIN", "openvpn")
 LISTEN_PORT = int(os.environ.get("PORT", "8080"))
+# Netze, aus denen die Admin-Maske erreichbar ist (kommagetrennt), z. B. das Subnetz des Admin-Hubs.
+# Leer = von überall (nur Passwort). Loopback und das Docker-Gateway (SSH-Tunnel) sind immer erlaubt.
+ADMIN_ALLOWED_NETS = os.environ.get("ADMIN_ALLOWED_NETS", "").strip()
 
 os.makedirs(DATA_DIR, exist_ok=True)
 

@@ -44,12 +44,21 @@
 <body>
 <header>
   <a href="{{ url_for('index') }}">🔐 VPN Hub</a>
-  <span class="host">Server: {{ host }}</span>
+  <span class="host">
+    {% if restricted %}<span class="pill on">🔒 nur Admin-Netz</span>{% else %}<span class="pill err">⚠ öffentlich erreichbar</span>{% endif %}
+    &nbsp;Server: {{ host }} · Ihre IP: {{ remote_addr }}
+  </span>
 </header>
 <main>
   {% with msgs = get_flashed_messages(with_categories=true) %}
     {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
   {% endwith %}
+  {% if not restricted %}
+  <div class="flash error">
+    <strong>Admin-Maske ist nicht auf ein Netz beschränkt.</strong> Admin-Hub anlegen, eigenes Gerät verbinden,
+    dann <code>ADMIN_ALLOWED_NETS</code> auf dessen Subnetz setzen und die öffentliche Domain in Coolify entfernen (siehe README).
+  </div>
+  {% endif %}
   {% block content %}{% endblock %}
 </main>
 </body>

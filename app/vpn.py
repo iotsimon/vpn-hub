@@ -334,6 +334,20 @@ def setup_firewall():
         log.info("iptables: FORWARD-Policy auf DROP gesetzt")
     except Exception as e:  # noqa: BLE001
         log.warning("iptables nicht verfügbar (%s) – Isolation hängt dann an ip_forward", e)
+        return
+    # Zweite Schutzschicht: Web-UI aus den VPN-Tunneln nur aus den Admin-Netzen
+    import access
+    port = str(config.LISTEN_PORT)
+    cmds = [["-N", "VPNHUB_IN"], ["-F", "VPNHUB_IN"]]
+    if access.RESTRICTED:
+        for net in access.ADMIN_NETS:
+            if net.version == 4:
+                cmds.append(["-A", "VPNHUB_IN", "-s", str(net), "-p", "tcp", "--dport", port, "-j", "ACCEPT"])
+        cmds.append(["-A", "VPNHUB_IN", "-p", "tcp", "--dport", port, "-j", "DROP"])
+    for c in cmds:
+        subprocess.run(["iptables", *c], capture_output=True)
+    if subprocess.run(["iptables", "-C", "INPUT", "-i", "tun+", "-j", "VPNHUB_IN"], capture_output=True).returncode:
+        subprocess.run(["iptables", "-A", "INPUT", "-i", "tun+", "-j", "VPNHUB_IN"], capture_output=True)
 
 
 def boot():

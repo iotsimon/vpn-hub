@@ -10,6 +10,7 @@ import sys
 from flask import (Flask, Response, abort, flash, redirect, render_template, request,
                    session, url_for)
 
+import access
 import config
 import db
 import vpn
@@ -32,6 +33,9 @@ if not config.ADMIN_PASSWORD:
 def guard():
     if request.path == "/healthz":
         return None
+    if not access.allowed(request.remote_addr):
+        log.warning("Admin-Zugriff abgelehnt von %s", request.remote_addr)
+        abort(403)
     auth = request.headers.get("Authorization", "")
     ok = False
     if auth.startswith("Basic "):
@@ -51,7 +55,9 @@ def guard():
 
 @app.context_processor
 def inject():
-    return {"csrf": session.get("csrf", ""), "fmt_bytes": fmt_bytes}
+    return {"csrf": session.get("csrf", ""), "fmt_bytes": fmt_bytes,
+            "restricted": access.RESTRICTED, "admin_nets": access.ADMIN_NETS,
+            "remote_addr": request.remote_addr}
 
 
 def fmt_bytes(n):
@@ -82,6 +88,10 @@ def get_client_or_404(hub_id, client_id):
 
 def validate_lans(hub, lans, exclude_client_id=None):
     hub_net = vpn.network(hub)
+    for lan in lans:
+        for p in access.protected_nets():
+            if lan.overlaps(p):
+                raise ValueError(f"{lan} überschneidet sich mit dem geschützten Admin-Netz {p}")
     for i, lan in enumerate(lans):
         if lan.overlaps(hub_net):
             raise ValueError(f"{lan} überschneidet sich mit dem Hub-Subnetz {hub_net}")
