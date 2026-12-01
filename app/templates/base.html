@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}VPN Hub{% endblock %}</title>
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --ink:#1d2330; --muted:#6b7385; --line:#e3e6ec;
+          --accent:#1f6feb; --ok:#1a7f37; --bad:#c62828; --warn:#9a6700; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:#111827; color:#fff; padding:14px 24px; display:flex; align-items:center; gap:16px; }
+  header a { color:#fff; text-decoration:none; font-weight:600; font-size:17px; }
+  header .host { color:#9ca3af; font-size:13px; margin-left:auto; }
+  main { max-width:1100px; margin:24px auto; padding:0 16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-bottom:18px; }
+  h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 12px; }
+  .muted { color:var(--muted); font-size:13px; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:600; }
+  tr:last-child td { border-bottom:none; }
+  a { color:var(--accent); }
+  input[type=text], input:not([type]) { padding:7px 9px; border:1px solid #cfd4dc; border-radius:6px; font:inherit; width:100%; }
+  label { font-size:13px; font-weight:600; display:block; margin-bottom:4px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; align-items:end; }
+  button, .btn { background:var(--accent); color:#fff; border:none; border-radius:6px; padding:8px 14px; font:inherit; font-weight:600; cursor:pointer; text-decoration:none; display:inline-block; white-space:nowrap; }
+  .btn.small, button.small { padding:4px 10px; font-size:13px; }
+  .btn.ghost, button.ghost { background:#eef1f5; color:var(--ink); }
+  button.danger { background:var(--bad); }
+  .pill { display:inline-block; padding:1px 9px; border-radius:99px; font-size:12px; font-weight:600; }
+  .on { background:#dafbe1; color:var(--ok); } .off { background:#eef1f5; color:var(--muted); } .err { background:#ffebe9; color:var(--bad); }
+  .flash { padding:10px 14px; border-radius:8px; margin-bottom:14px; }
+  .flash.ok { background:#dafbe1; color:#0f5323; } .flash.error { background:#ffebe9; color:#82071e; }
+  .switch { display:flex; gap:10px; align-items:flex-start; font-weight:normal; }
+  .switch input { margin-top:4px; }
+  code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; }
+  pre { background:#0d1117; color:#c9d1d9; padding:14px; border-radius:8px; overflow:auto; max-height:70vh; }
+  details summary { cursor:pointer; color:var(--accent); font-size:13px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  form.inline { display:inline; }
+</style>
+</head>
+<body>
+<header>
+  <a href="{{ url_for('index') }}">🔐 VPN Hub</a>
+  <span class="host">Server: {{ host }}</span>
+</header>
+<main>
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

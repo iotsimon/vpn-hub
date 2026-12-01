@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Log {{ hub.name }}{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="row" style="justify-content:space-between">
+    <h1>Log: {{ hub.name }}</h1>
+    <a class="btn ghost small" href="{{ url_for('hub_page', hub_id=hub.id) }}">← zurück</a>
+  </div>
+  <pre>{{ log }}</pre>
+</div>
+{% endblock %}

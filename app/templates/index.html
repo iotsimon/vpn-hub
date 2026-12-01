@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>VPN Hubs</h1>
+  <p class="muted">Jeder Hub ist ein eigener OpenVPN-Server mit eigener CA, eigenem Subnetz und eigenem UDP-Port.</p>
+  {% if hubs %}
+  <table>
+    <tr><th>Name</th><th>Subnetz</th><th>Port</th><th>Clients</th><th>Untereinander</th><th>Status</th></tr>
+    {% for h in hubs %}
+    <tr>
+      <td><a href="{{ url_for('hub_page', hub_id=h.id) }}"><strong>{{ h.name }}</strong></a></td>
+      <td><code>{{ h.subnet }}</code></td>
+      <td><code>{{ h.port }}/udp</code></td>
+      <td>{{ h.online }} / {{ h.client_count }} online</td>
+      <td>{% if h.client_to_client %}<span class="pill on">ja</span>{% else %}<span class="pill off">nein</span>{% endif %}</td>
+      <td>
+        {% if not h.enabled %}<span class="pill off">gestoppt</span>
+        {% elif h.running %}<span class="pill on">läuft</span>
+        {% else %}<span class="pill err">Fehler</span>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>Noch keine Hubs angelegt.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Neuen Hub anlegen</h2>
+  <form method="post" action="{{ url_for('create_hub') }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="grid">
+      <div><label>Name</label><input name="name" required maxlength="60" placeholder="z. B. Kunde Wasserwerk"></div>
+      <div><label>VPN-Subnetz</label><input name="subnet" value="{{ suggested_subnet }}" required></div>
+      <div>
+        <label class="switch"><input type="checkbox" name="client_to_client" value="1" checked>
+          <span>Clients können sich untereinander erreichen</span></label>
+      </div>
+      <div><button type="submit">Hub anlegen</button></div>
+    </div>
+  </form>
+</div>
+{% endblock %}

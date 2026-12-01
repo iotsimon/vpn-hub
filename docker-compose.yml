@@ -1,0 +1,27 @@
+services:
+  vpnhub:
+    build: .
+    restart: unless-stopped
+    # OpenVPN braucht ein TUN-Device und darf Netzwerk-Interfaces anlegen
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      # Pflicht: Hostname oder IP, unter der der Server per UDP erreichbar ist
+      # (DNS-Eintrag direkt auf die Server-IP, NICHT über einen Proxy/Cloudflare)
+      - PUBLIC_HOST=${PUBLIC_HOST:?PUBLIC_HOST setzen, z. B. vpn.labor.iot-plan.de}
+      - ADMIN_USER=${ADMIN_USER:-admin}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:?ADMIN_PASSWORD setzen}
+      - VPN_PORT_START=1194
+      - VPN_PORT_COUNT=10
+    ports:
+      # Ein UDP-Port pro Hub. Bereich muss zu VPN_PORT_START/VPN_PORT_COUNT passen.
+      - "1194-1203:1194-1203/udp"
+    expose:
+      - "8080"   # Web-UI – in Coolify Domain mit Port 8080 zuweisen
+    volumes:
+      - vpnhub-data:/data
+
+volumes:
+  vpnhub-data:

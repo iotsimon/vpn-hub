@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}{{ hub.name }} – VPN Hub{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="row" style="justify-content:space-between">
+    <div>
+      <h1>{{ hub.name }}</h1>
+      <div class="muted">
+        Subnetz <code>{{ hub.subnet }}</code> · Server-IP <code>{{ server_ip }}</code> ·
+        Endpunkt <code>{{ host }}:{{ hub.port }}/udp</code> ·
+        {% if not hub.enabled %}<span class="pill off">gestoppt</span>
+        {% elif hub.running %}<span class="pill on">läuft</span>
+        {% else %}<span class="pill err">Fehler – siehe Log</span>{% endif %}
+      </div>
+    </div>
+    <div class="row">
+      <a class="btn ghost small" href="{{ url_for('hub_log', hub_id=hub.id) }}">Log</a>
+      <form class="inline" method="post" action="{{ url_for('hub_restart', hub_id=hub.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="ghost small" type="submit">Neu starten</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Einstellungen</h2>
+  <form method="post" action="{{ url_for('hub_settings', hub_id=hub.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="grid">
+      <div><label>Name</label><input name="name" value="{{ hub.name }}" maxlength="60"></div>
+      <div>
+        <label class="switch"><input type="checkbox" name="client_to_client" value="1" {% if hub.client_to_client %}checked{% endif %}>
+          <span>Clients können sich untereinander erreichen<br>
+          <span class="muted">inkl. LAN-zu-LAN zwischen Routern. Aus = Clients sehen nur den Server.</span></span></label>
+      </div>
+      <div>
+        <label class="switch"><input type="checkbox" name="enabled" value="1" {% if hub.enabled %}checked{% endif %}>
+          <span>Hub aktiv</span></label>
+      </div>
+      <div><button type="submit">Speichern</button></div>
+    </div>
+    <p class="muted" style="margin-bottom:0">Speichern startet den Hub neu, wenn sich etwas an der Server-Konfiguration ändert. Clients verbinden sich automatisch wieder.</p>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Clients</h2>
+  {% if clients %}
+  <table>
+    <tr><th>Name</th><th>VPN-IP</th><th>LANs dahinter</th><th>Status</th><th></th></tr>
+    {% for c in clients %}
+    <tr>
+      <td><strong>{{ c.name }}</strong>{% if c.note %}<div class="muted">{{ c.note }}</div>{% endif %}</td>
+      <td><code>{{ c.ip }}</code></td>
+      <td>{% if c.lan_subnets %}<code>{{ c.lan_subnets }}</code>{% else %}<span class="muted">–</span>{% endif %}</td>
+      <td>
+        {% if c.online %}
+          <span class="pill on">online</span>
+          <div class="muted">{{ c.online.real }} · seit {{ c.online.since }}<br>↓ {{ fmt_bytes(c.online.rx) }} ↑ {{ fmt_bytes(c.online.tx) }}</div>
+        {% else %}<span class="pill off">offline</span>{% endif %}
+      </td>
+      <td style="text-align:right">
+        <a class="btn small" href="{{ url_for('client_ovpn', hub_id=hub.id, client_id=c.id) }}">.ovpn</a>
+        <details style="margin-top:6px; text-align:left">
+          <summary>Bearbeiten</summary>
+          <form method="post" action="{{ url_for('client_update', hub_id=hub.id, client_id=c.id) }}" style="margin-top:8px">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <label>LANs (kommagetrennt)</label>
+            <input name="lan_subnets" value="{{ c.lan_subnets }}" placeholder="192.168.10.0/24">
+            <label style="margin-top:6px">Notiz</label>
+            <input name="note" value="{{ c.note }}">
+            <button class="small" type="submit" style="margin-top:6px">Speichern</button>
+          </form>
+          <form method="post" action="{{ url_for('client_delete', hub_id=hub.id, client_id=c.id) }}" style="margin-top:8px"
+                onsubmit="return confirm('Client {{ c.name }} löschen und Zertifikat sperren?')">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <button class="danger small" type="submit">Löschen</button>
+          </form>
+        </details>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">Noch keine Clients.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Client hinzufügen</h2>
+  <form method="post" action="{{ url_for('client_create', hub_id=hub.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="grid">
+      <div><label>Name</label><input name="name" required pattern="[A-Za-z0-9][A-Za-z0-9_.\-]{0,62}" placeholder="z. B. RUT241-Pumpwerk"></div>
+      <div><label>VPN-IP (optional)</label><input name="ip" placeholder="{{ next_ip }}"></div>
+      <div><label>LANs hinter dem Gerät (optional)</label><input name="lan_subnets" placeholder="192.168.10.0/24"></div>
+      <div><label>Notiz (optional)</label><input name="note"></div>
+      <div><button type="submit">Client anlegen</button></div>
+    </div>
+    <p class="muted" style="margin-bottom:0">
+      Für Laptops/Handys LAN leer lassen. Für Router (z. B. Teltonika) das LAN eintragen – dann ist es für alle anderen
+      Clients im Hub erreichbar (LAN-zu-LAN), sofern „untereinander erreichen“ aktiv ist. Im selben Hub dürfen sich LANs
+      nicht überschneiden.
+    </p>
+  </form>
+</div>
+
+<div class="card">
+  <details>
+    <summary>Hub löschen</summary>
+    <form method="post" action="{{ url_for('hub_delete', hub_id=hub.id) }}" style="margin-top:10px">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <p class="muted">Löscht den Hub inkl. CA und aller Client-Zertifikate. Zum Bestätigen den Namen <strong>{{ hub.name }}</strong> eingeben.</p>
+      <div class="row"><input name="confirm" style="max-width:300px"><button class="danger" type="submit">Endgültig löschen</button></div>
+    </form>
+  </details>
+</div>
+{% endblock %}
