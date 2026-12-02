@@ -27,3 +27,5 @@ def secret_key() -> str:
         os.chmod(path, 0o600)
     with open(path) as f:
         return f.read().strip()
+# MSS-Clamping für TCP durch den Tunnel (kleiner = robuster über Mobilfunk)
+MSSFIX = int(os.environ.get("VPN_MSSFIX", "1300"))

@@ -167,6 +167,8 @@ def render_server_conf(hub) -> str:
         "client-config-dir ccd",
         "ccd-exclusive",
         "keepalive 10 60",
+        # TCP-Segmente klein halten: Mobilfunk + VPN-Overhead vertragen keine 1500-Byte-Pakete
+        f"mssfix {config.MSSFIX}",
         "persist-key",
         "persist-tun",
         "explicit-exit-notify 1",
